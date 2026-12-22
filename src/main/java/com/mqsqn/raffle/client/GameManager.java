@@ -133,11 +133,8 @@ public final class GameManager {
     public String start(GameType game, GameOptions options, String prizeText, Predicate<String> entrant,
                         boolean testRun, long now) {
         if (busy()) return "Stop the current game first.";
-        if (game.kind == GameType.Kind.CUSTOM && !testRun) {
-            if (options.customQuestion.isBlank()) return "Type your question first.";
-            if (options.customAnswer.isBlank()) return "Type the correct answer first.";
-        }
-        if (game.bank != null && QuestionBank.load(game.bank, fields(game.kind)).isEmpty()) return "No questions found for this game.";
+        String problem = check(game, options, testRun);
+        if (problem != null) return problem;
         GameOptions.Settings from = options.get(game);
         settings = new GameOptions.Settings();
         settings.time = from.time;
@@ -145,7 +142,7 @@ public final class GameManager {
         settings.cooldown = from.cooldown;
         settings.option = from.option;
         type = game;
-        entrantsOnly = options.entrantsOnly && !testRun;
+        entrantsOnly = !testRun; // only people who typed the entry word can play
         repeatWinners = options.repeatWinners;
         customQuestion = options.customQuestion.isBlank() ? "What is 2 + 2?" : options.customQuestion.trim();
         customAnswer = options.customAnswer.isBlank() ? "4" : options.customAnswer.trim();
@@ -156,6 +153,16 @@ public final class GameManager {
         round = 0;
         emptyRounds = 0;
         nextRound(now);
+        return null;
+    }
+
+    /** Why this game cannot start, or null. Checked before entries open. */
+    public static String check(GameType game, GameOptions options, boolean testRun) {
+        if (game.kind == GameType.Kind.CUSTOM && !testRun) {
+            if (options.customQuestion.isBlank()) return "Type your question first.";
+            if (options.customAnswer.isBlank()) return "Type the correct answer first.";
+        }
+        if (game.bank != null && QuestionBank.load(game.bank, fields(game.kind)).isEmpty()) return "No questions found for this game.";
         return null;
     }
 

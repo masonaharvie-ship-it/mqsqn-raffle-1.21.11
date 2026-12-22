@@ -1,8 +1,8 @@
 package com.mqsqn.raffle.client;
 
 import com.mqsqn.raffle.MqsqnRaffle;
-import io.github.jwdeveloper.tiktok.TikTokLive;
-import io.github.jwdeveloper.tiktok.live.LiveClient;
+import com.mqsqn.raffle.shaded.jwdeveloper.tiktok.TikTokLive;
+import com.mqsqn.raffle.shaded.jwdeveloper.tiktok.live.LiveClient;
 
 /**
  * Built-in TikTok LIVE chat connection. Watches the @ typed in the menu, connects to that

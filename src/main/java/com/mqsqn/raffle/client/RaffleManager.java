@@ -21,7 +21,7 @@ public final class RaffleManager {
         WHEEL("SPIN THE WHEEL", "WHEEL"),
         SLOTS("SLOT MACHINE", "SLOTS"),
         DRAW("RANDOM WINNER", "RANDOM WINNER"),
-        RACE("NAME RACE", "RACE");
+        RACE("HORSE RACE", "HORSE RACE");
 
         public final String label;
         public final String tag;
@@ -81,6 +81,12 @@ public final class RaffleManager {
     private int lastPointerIdx = -1;
     public Runnable tickListener = () -> {};
 
+    // a chat game waiting for its entry window to close
+    private Runnable gameStart;
+    private String gameName = "";
+    private List<Entrant> lineup = new ArrayList<>();
+    private HorseRace horses;
+
     public Consumer<Entrant> winnerListener = w -> {};
     public Consumer<Entrant> eliminationListener = e -> {};
 
@@ -93,6 +99,19 @@ public final class RaffleManager {
     private RaffleManager() {}
 
     public boolean isTest() { return test; }
+
+    /** Turns the entry window just opened into the join period for a chat game. */
+    public void joinThen(String name, Runnable start) {
+        gameName = name;
+        gameStart = start;
+    }
+
+    /** Name of the chat game people are joining, or null. */
+    public String joiningGame() { return gameStart == null ? null : gameName; }
+
+    public String tag() {
+        return gameStart == null ? mode.tag : gameName.toUpperCase(Locale.ROOT);
+    }
     public long endedAtMs() { return endedAtMs; }
     public List<Entrant> allEntrants() { return new ArrayList<>(entrants.values()); }
     public boolean stillIn(Entrant e) { return remaining.contains(e); }
@@ -148,6 +167,8 @@ public final class RaffleManager {
 
     /** Stops the mode but keeps the entrant list. */
     public void halt() {
+        gameStart = null;
+        if (state == State.RUNNING) endedAtMs = 0;
         nextDrawAt = 0;
         remaining.clear();
         wheel.clear();
@@ -211,14 +232,11 @@ public final class RaffleManager {
         return Math.max(0, Math.min(n - 1, (int) (phi / (tau / n))));
     }
 
-    /** Up to six people for the race, always including the one who will win. */
-    public List<Entrant> racers() {
-        List<Entrant> list = new ArrayList<>(new java.util.LinkedHashSet<>(wheel));
-        list.remove(wheelWinner);
-        if (list.size() > 5) list = new ArrayList<>(list.subList(0, 5));
-        if (wheelWinner != null) list.add(wheel.size() % (list.size() + 1), wheelWinner);
-        return list;
-    }
+    /** Up to eight riders, one per lane, always including the winner. */
+    public List<Entrant> racers() { return lineup; }
+
+    /** 0 at the start, 1 on the finish line. */
+    public float horsePosition(int lane, float progress) { return horses.position(lane, progress); }
 
     public Entrant spinWinner() { return wheelWinner; }
 
@@ -242,6 +260,7 @@ public final class RaffleManager {
     }
 
     public void start(long durationMs, String prizeText, String keywordText, Mode modeChoice) {
+        gameStart = null;
         entrants.clear();
         tickets.clear();
         lastTicket.clear();
@@ -290,6 +309,13 @@ public final class RaffleManager {
         if (state != State.RUNNING) return;
         state = State.ENDED;
         endedAtMs = System.currentTimeMillis();
+        if (gameStart != null) {
+            Runnable start = gameStart;
+            gameStart = null;
+            endedAtMs = 0; // the game draws its own overlay
+            start.run();
+            return;
+        }
         if (mode == Mode.LAST_STANDING || autoDraw) reroll();
     }
 
@@ -309,7 +335,8 @@ public final class RaffleManager {
             for (int i = 0; i < count; i++) pool.add(e.getValue());
         }
         if (pool.isEmpty()) return false;
-        spinMs = RaffleConfig.animSeconds * 1000L;
+        // a race needs time for the lead to change
+        spinMs = (mode == Mode.RACE ? Math.max(12, RaffleConfig.animSeconds) : RaffleConfig.animSeconds) * 1000L;
 
         if (mode == Mode.LAST_STANDING && pool.size() == 1) {
             wheel.clear();
@@ -328,6 +355,14 @@ public final class RaffleManager {
             double phi = (k + 0.15 + 0.7 * rnd.nextDouble()) * slice;
             wheelFinalRot = Math.PI * 2 * (5 + rnd.nextInt(3)) - phi;
             wheelWinner = wheel.get(k);
+            if (mode == Mode.RACE) {
+                lineup = new ArrayList<>(new java.util.LinkedHashSet<>(wheel));
+                lineup.remove(wheelWinner);
+                if (lineup.size() > 7) lineup = new ArrayList<>(lineup.subList(0, 7));
+                int lane = rnd.nextInt(lineup.size() + 1);
+                lineup.add(lane, wheelWinner);
+                horses = new HorseRace(rnd, lineup.size(), lane);
+            }
             winner = null;
             lastEliminated = null;
             lastPointerIdx = -1;
@@ -379,6 +414,7 @@ public final class RaffleManager {
     }
 
     public void cancel() {
+        gameStart = null;
         nextDrawAt = 0;
         winners.clear();
         tickets.clear();

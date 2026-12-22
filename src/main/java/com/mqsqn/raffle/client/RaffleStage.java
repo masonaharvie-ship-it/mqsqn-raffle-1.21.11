@@ -1,9 +1,8 @@
 package com.mqsqn.raffle.client;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-
 import java.util.List;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** The big centre-of-screen show that plays once the countdown is over. */
 final class RaffleStage {
@@ -23,7 +22,7 @@ final class RaffleStage {
         return on;
     }
 
-    static void render(GuiGraphics g, Font font) {
+    static void render(GuiGraphicsExtractor g, Font font) {
         RaffleManager m = RaffleManager.INSTANCE;
         if (m.state() == RaffleManager.State.ENDED && m.winner() != null) {
             winner(g, font, m);
@@ -58,26 +57,44 @@ final class RaffleStage {
         g.pose().popMatrix();
     }
 
-    private static void race(GuiGraphics g, Font font, RaffleManager m) {
-        Ui.big(g, font, "NAME RACE", 0, -74, 1.5f, Ui.ACCENT);
+    private static void race(GuiGraphicsExtractor g, Font font, RaffleManager m) {
+        Ui.big(g, font, "HORSE RACE", 0, -74, 1.5f, Ui.ACCENT);
         List<RaffleManager.Entrant> racers = m.racers();
         float p = m.spinProgress();
-        int[] colors = {Ui.ACCENT, Ui.CYAN, Ui.YELLOW, Ui.GREEN, Ui.RED, Ui.WHITE};
-        g.fill(108, -54, 111, 90, Ui.WHITE); // finish line
+        int[] colors = {Ui.ACCENT, Ui.CYAN, Ui.YELLOW, Ui.GREEN, Ui.RED, Ui.WHITE, 0xFFFF8F5A, 0xFF4D9DFF};
+        int lead = 0;
         for (int i = 0; i < racers.size(); i++) {
-            RaffleManager.Entrant e = racers.get(i);
-            float run = e.equals(m.spinWinner()) ? p : p * (0.72f + 0.04f * ((i * 3) % 6));
-            run += (float) (Math.sin(p * 17 + i * 2.1) * 0.07 * (1 - p));
-            run = Math.max(0f, Math.min(1f, run));
-            int y = -52 + i * 24;
-            Ui.rounded(g, -122, y, 236, 20, Ui.PANEL_LIGHT);
-            int x = -118 + (int) (run * 150);
-            Ui.rounded(g, x, y + 2, 76, 16, Ui.nested(Ui.alpha(colors[i % colors.length], 150)));
-            Ui.centered(g, font, Ui.fit(font, e.display(), 70), x + 38, y + 6, Ui.WHITE);
+            int y = -56 + i * 18;
+            Ui.rounded(g, -122, y, 236, 16, Ui.PANEL_LIGHT);
+            float run = m.horsePosition(i, p);
+            if (run > m.horsePosition(lead, p)) lead = i;
+            Ui.text(g, font, Ui.fit(font, racers.get(i).display(), 66), -118, y + 4, colors[i]);
+            boolean stride = p < 0.92f && (System.currentTimeMillis() / 110 + i) % 2 == 0;
+            horse(g, -24 + (int) (run * 132), y + 2, colors[i], stride);
+        }
+        for (int y = -56; y < 86; y += 4) g.fill(108, y, 111, y + 2, Ui.WHITE); // finish line
+        if (!racers.isEmpty()) {
+            Ui.centered(g, font, Ui.fit(font, "In front: " + racers.get(lead).display(), 220), 0, 90, Ui.WHITE);
         }
     }
 
-    private static void wheel(GuiGraphics g, Font font, RaffleManager m) {
+    /** A small pixel horse and rider; (x, y) is the nose position and the top of the lane. */
+    private static void horse(GuiGraphicsExtractor g, int x, int y, int shirt, boolean stride) {
+        int coat = 0xFF8B5A2B, dark = 0xFF3E2712;
+        g.fill(x - 18, y + 5, x - 5, y + 9, coat);            // body
+        g.fill(x - 7, y + 2, x - 4, y + 7, coat);             // neck
+        g.fill(x - 6, y + 1, x, y + 4, coat);                 // head
+        g.fill(x - 8, y + 2, x - 7, y + 6, dark);             // mane
+        g.fill(x - 21, y + 5, x - 18, y + 7, dark);           // tail
+        int kick = stride ? 2 : 0;
+        g.fill(x - 17 - kick, y + 9, x - 15 - kick, y + 12, dark);
+        g.fill(x - 13 + kick, y + 9, x - 11 + kick, y + 12, dark);
+        g.fill(x - 8 + kick, y + 9, x - 6 + kick, y + 12, dark);
+        g.fill(x - 13, y + 1, x - 9, y + 5, shirt);           // rider
+        g.fill(x - 12, y - 2, x - 9, y + 1, 0xFFE0AC80);      // rider's head
+    }
+
+    private static void wheel(GuiGraphicsExtractor g, Font font, RaffleManager m) {
         int cy = -8, r = 80;
         boolean moving = RaffleConfig.animations;
         long step = moving ? System.currentTimeMillis() / 160 : 0;
@@ -99,7 +116,7 @@ final class RaffleStage {
         }
     }
 
-    private static void shuffle(GuiGraphics g, Font font, RaffleManager m) {
+    private static void shuffle(GuiGraphicsExtractor g, Font font, RaffleManager m) {
         RaffleManager.Entrant c = m.spinCurrent();
         if (c == null) return;
         Ui.centered(g, font, "Picking from " + m.entrantCount(), 0, -50, Ui.CYAN);
@@ -108,7 +125,7 @@ final class RaffleStage {
         g.fill(-100, 40, -100 + (int) (200 * m.spinProgress()), 43, Ui.ACCENT);
     }
 
-    private static void reel(GuiGraphics g, Font font, RaffleManager m) {
+    private static void reel(GuiGraphicsExtractor g, Font font, RaffleManager m) {
         Ui.big(g, font, "SLOT MACHINE", 0, -68, 1.5f, Ui.ACCENT);
         double pos = m.reelPosition();
         int base = (int) Math.floor(pos);
@@ -124,7 +141,7 @@ final class RaffleStage {
         Ui.border(g, -90, 4, 180, 32, Ui.ACCENT);
     }
 
-    private static void lastStanding(GuiGraphics g, Font font, RaffleManager m) {
+    private static void lastStanding(GuiGraphicsExtractor g, Font font, RaffleManager m) {
         List<RaffleManager.Entrant> all = m.allEntrants();
         // with a big crowd only the people still in are listed
         if (all.size() > 24) all.removeIf(e -> !m.stillIn(e));
@@ -145,7 +162,7 @@ final class RaffleStage {
         }
     }
 
-    private static void winner(GuiGraphics g, Font font, RaffleManager m) {
+    private static void winner(GuiGraphicsExtractor g, Font font, RaffleManager m) {
         double t = (System.currentTimeMillis() - m.endedAtMs()) / 1000.0;
         RaffleManager.Entrant w = m.winner();
         List<WinCard.Line> lines = new java.util.ArrayList<>();

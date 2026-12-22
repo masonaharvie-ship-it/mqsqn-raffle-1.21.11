@@ -1,0 +1,28 @@
+# question|answer;other accepted answer|difficulty
+How many strings does a standard guitar have?|6;six|easy
+Which instrument has 88 keys?|piano|easy
+Who is known as the King of Pop?|Michael Jackson;Jackson|easy
+Which band sang Bohemian Rhapsody?|Queen|easy
+Which singer's fans are called Swifties?|Taylor Swift;Taylor|easy
+How many members were in The Beatles?|4;four|easy
+Which instrument do you hit with sticks?|drums;drum;drum kit|easy
+Which city were The Beatles from?|Liverpool|medium
+Who is known as the King of Rock and Roll?|Elvis Presley;Elvis|easy
+How many strings does a violin have?|4;four|medium
+Who sang Rolling in the Deep?|Adele|easy
+Who sang Shape of You?|Ed Sheeran;Sheeran|easy
+Which rapper is also called Slim Shady?|Eminem|easy
+Which singer released the album Thriller?|Michael Jackson;Jackson|easy
+Who was the lead singer of Queen?|Freddie Mercury;Mercury;Freddie|medium
+Which band was Beyonce in before going solo?|Destiny's Child;Destinys Child|medium
+Which country is the band ABBA from?|Sweden|medium
+Which composer wrote the Fur Elise piece?|Beethoven|medium
+How many lines are on a music staff?|5;five|medium
+Who sang Bad Guy in 2019?|Billie Eilish;Billie|easy
+Which Korean group released Dynamite?|BTS|easy
+Which country does reggae come from?|Jamaica|medium
+Who composed The Four Seasons?|Vivaldi;Antonio Vivaldi|hard
+How many keys on a piano are black?|36;thirty six|hard
+What was Lady Gaga's first hit single?|Just Dance|hard
+Which band recorded the album Nevermind?|Nirvana|medium
+What is the lowest standard female singing voice?|alto;contralto|hard

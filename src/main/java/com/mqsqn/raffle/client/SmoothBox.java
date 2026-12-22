@@ -1,10 +1,10 @@
 package com.mqsqn.raffle.client;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 
 /**
  * Vanilla EditBox for typing, selection, copy and paste, but drawn entirely by us so the text stays
@@ -46,7 +46,7 @@ final class SmoothBox extends EditBox {
     }
 
     @Override
-    public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         String v = shown();
         int cursor = Math.min(getCursorPosition(), v.length());
         int x = getX(), y = getY() + textDy, w = getWidth() - 2;

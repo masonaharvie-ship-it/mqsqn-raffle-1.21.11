@@ -1,9 +1,9 @@
 package com.mqsqn.raffle.client;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.DeltaTracker;
 
 /** Draws the giveaway overlay. Position and scale come from RaffleConfig (edit them in HudEditScreen). */
 public final class RaffleHud {
@@ -26,7 +26,7 @@ public final class RaffleHud {
 
     public static Data live() {
         RaffleManager m = RaffleManager.INSTANCE;
-        String tag = m.mode().tag;
+        String tag = m.tag();
         switch (m.state()) {
             case RUNNING: {
                 long secs = (m.remainingMs() + 999) / 1000;
@@ -123,7 +123,7 @@ public final class RaffleHud {
     }
 
     /** Names along the slices of the big wheel. */
-    static void wheelNames(GuiGraphics g, Font font, int cx, int cy, int radius, double rot) {
+    static void wheelNames(GuiGraphicsExtractor g, Font font, int cx, int cy, int radius, double rot) {
         RaffleManager m = RaffleManager.INSTANCE;
         int n = m.wheelSize();
         if (n == 0 || n > 40) return; // too thin to read; the name under the pointer is shown below
@@ -139,7 +139,7 @@ public final class RaffleHud {
         }
     }
 
-    static void drawWheel(GuiGraphics g, int cx, int cy, int radius, int n, double rot) {
+    static void drawWheel(GuiGraphicsExtractor g, int cx, int cy, int radius, int n, double rot) {
         // drawn at double resolution and scaled down, so the edges look much smoother
         g.pose().pushMatrix();
         g.pose().translate((float) cx, (float) cy);
@@ -169,7 +169,7 @@ public final class RaffleHud {
         g.pose().popMatrix();
     }
 
-    public static void render(GuiGraphics g, Font font, Data d, int x, int y, float scale) {
+    public static void render(GuiGraphicsExtractor g, Font font, Data d, int x, int y, float scale) {
         int[] size = size(font, d);
         int w = size[0], h = size[1];
         g.pose().pushMatrix();
@@ -240,11 +240,11 @@ public final class RaffleHud {
     }
 
     /** Registered with Fabric's HUD API in MqsqnRaffleClient. */
-    public static void renderHudElement(GuiGraphics g, DeltaTracker delta) {
+    public static void renderHudElement(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         boolean game = GameManager.INSTANCE.visible(System.currentTimeMillis(), RaffleConfig.winnerSeconds);
         if (!RaffleConfig.showHud || (!game && !RaffleManager.INSTANCE.hudActive())) return;
-        if (mc.screen instanceof HudEditScreen) return;
+        if (mc.gui.screen() instanceof HudEditScreen) return;
         Font font = mc.font;
         if (game) {
             GameHud.renderOverlay(g, font);

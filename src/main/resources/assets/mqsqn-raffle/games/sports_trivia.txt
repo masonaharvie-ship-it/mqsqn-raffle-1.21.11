@@ -1,0 +1,26 @@
+# question|answer;other accepted answer|difficulty
+How many players per team are on the field in soccer?|11;eleven|easy
+How many points is a touchdown worth?|6;six|easy
+Which sport uses a shuttlecock?|badminton|easy
+How many players per team are on a basketball court?|5;five|easy
+Which sport is played at Wimbledon?|tennis|easy
+What do you call three strikes in a row in bowling?|turkey|medium
+How many rings are on the Olympic flag?|5;five|easy
+Which sport did Michael Jordan become famous for?|basketball|easy
+Which country does Lionel Messi play for?|Argentina|easy
+Which sport uses a puck?|hockey;ice hockey|easy
+How often are the Summer Olympics usually held, in years?|4;four|easy
+What is the championship game of the NFL called?|Super Bowl;Superbowl;the Super Bowl|easy
+Which baseball team plays at Fenway Park?|Red Sox;Boston Red Sox|medium
+How many holes are in a full round of golf?|18;eighteen|easy
+What is zero points called in tennis?|love|medium
+Which country won the 2022 FIFA World Cup?|Argentina|medium
+How long is a marathon in miles, to one decimal?|26.2|medium
+How many players per team are on the ice in hockey?|6;six|medium
+Which sprinter is nicknamed Lightning Bolt?|Usain Bolt;Bolt;Usain|easy
+What is the highest score with one dart?|60;sixty;triple 20|hard
+How high is a basketball hoop, in feet?|10;ten|medium
+How many points is a safety worth in American football?|2;two|hard
+In which country did the Olympics begin?|Greece|medium
+How many balls are on the table at the start of snooker?|22;twenty two|hard
+What is the maximum break in snooker without fouls?|147|hard

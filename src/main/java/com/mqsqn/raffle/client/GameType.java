@@ -13,6 +13,8 @@ public enum GameType {
     REVERSE("Backwards Word", Kind.REVERSE, "words", "Type the backwards word the right way round."),
     MATH("Math Race", Kind.MATH, null, "First correct result wins."),
     RIDDLE("Riddle Challenge", Kind.QA, "riddles", "Solve the riddle first."),
+    MUSIC("Music Trivia", Kind.QA, "music_trivia", "First correct music answer wins."),
+    SPORTS("Sports Trivia", Kind.QA, "sports_trivia", "First correct sports answer wins."),
     TYPE_RACE("Type Race", Kind.TYPE, null, "Type the code exactly, as fast as you can."),
     NUMBER("Guess the Number", Kind.NUMBER, null, "Higher / lower. If time runs out, closest wins."),
     BLITZ("Category Blitz", Kind.BLITZ, "categories", "Name as many as you can. Most new answers wins."),

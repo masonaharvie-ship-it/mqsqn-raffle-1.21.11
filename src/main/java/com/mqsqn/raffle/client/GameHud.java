@@ -1,10 +1,9 @@
 package com.mqsqn.raffle.client;
 
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Game overlay. While a round is open it sits where the giveaway HUD sits (MOVE / SCALE HUD);
@@ -24,7 +23,7 @@ final class GameHud {
         return p == GameManager.Phase.COUNTDOWN || p == GameManager.Phase.OPEN;
     }
 
-    static void renderOverlay(GuiGraphics g, Font font) {
+    static void renderOverlay(GuiGraphicsExtractor g, Font font) {
         if (hasPanel()) {
             int[] size = size(font);
             float s = RaffleConfig.hudScale;
@@ -94,7 +93,7 @@ final class GameHud {
         return new int[]{W, h + PAD - 2};
     }
 
-    static void panel(GuiGraphics g, Font font, int x, int y, float scale) {
+    static void panel(GuiGraphicsExtractor g, Font font, int x, int y, float scale) {
         GameManager m = GameManager.INSTANCE;
         long now = System.currentTimeMillis();
         int[] size = size(font);
@@ -122,7 +121,7 @@ final class GameHud {
     }
 
     /** Compact win card: only as tall as what it shows. */
-    private static void result(GuiGraphics g, Font font) {
+    private static void result(GuiGraphicsExtractor g, Font font) {
         GameManager m = GameManager.INSTANCE;
         double t = (System.currentTimeMillis() - m.phaseStart()) / 1000.0;
         RaffleManager.Entrant w = m.winner();

@@ -15,10 +15,11 @@ final class Modes {
         draw("Wheel", "Entrants spin on a wheel.", RaffleManager.Mode.WHEEL);
         draw("Slot Machine", "Three reels stop on the winner.", RaffleManager.Mode.SLOTS);
         draw("Last One Standing", "Knocked out until one is left.", RaffleManager.Mode.LAST_STANDING);
-        draw("Name Race", "Entrants race to the finish.", RaffleManager.Mode.RACE);
-        draw("Random Winner", "Draw now from current entrants.", RaffleManager.Mode.DRAW);
+        draw("Horse Race", "Entrants ride horses to the finish.", RaffleManager.Mode.RACE);
+        draw("Random Winner", "Join with the entry word, then one is drawn.", RaffleManager.Mode.DRAW);
         game(GameType.NUMBER, GameType.SCRAMBLE, GameType.MATH, GameType.TYPE_RACE,
-                GameType.REACTION, GameType.LUCKY, GameType.CHATTER, GameType.TRIVIA, GameType.CUSTOM);
+                GameType.REACTION, GameType.LUCKY, GameType.CHATTER, GameType.TRIVIA, GameType.MUSIC,
+                GameType.SPORTS, GameType.CUSTOM);
     }
 
     private Modes() {}
@@ -32,18 +33,21 @@ final class Modes {
     }
 
     static Info selected() {
-        return ALL.stream().filter(i -> i.name().equals(RaffleConfig.selectedMode)).findFirst().orElse(ALL.get(0));
+        String name = "Name Race".equals(RaffleConfig.selectedMode) ? "Horse Race" : RaffleConfig.selectedMode;
+        return ALL.stream().filter(i -> i.name().equals(name)).findFirst().orElse(ALL.get(0));
     }
 
     static void select(Info info) {
         RaffleConfig.selectedMode = info.name();
         if (info.game() != null) RaffleConfig.games.selected = info.game();
-        else if (info.draw() != RaffleManager.Mode.DRAW) RaffleConfig.mode = info.draw();
+        else if (info.draw() != null) RaffleConfig.mode = info.draw();
         RaffleConfig.save();
     }
 
     /** The mode in progress, or null. */
     static Info running() {
+        String joining = RaffleManager.INSTANCE.joiningGame();
+        if (joining != null) return ALL.stream().filter(i -> i.name().equals(joining)).findFirst().orElse(null);
         boolean draw = RaffleManager.INSTANCE.busy();
         boolean game = GameManager.INSTANCE.busy();
         if (!draw && !game) return null;
@@ -58,20 +62,28 @@ final class Modes {
         Info busy = running();
         if (busy != null) return "Stop " + busy.name() + " first.";
         if (RaffleConfig.prize.isBlank()) return "Type a prize on the Giveaway tab.";
-        if (info.draw() != null) {
-            if (info.draw() == RaffleManager.Mode.DRAW) {
-                if (!raffle.drawNow(RaffleConfig.prize)) return "Nobody to draw. Run a Raffle first.";
-            } else {
-                if (!RaffleConfig.validKeyword(RaffleConfig.keyword)) return "Entry word: letters and numbers only.";
-                if (test) raffle.startTest(RaffleConfig.prize, RaffleConfig.keyword, info.draw());
-                else raffle.start(RaffleConfig.durationSeconds * 1000L, RaffleConfig.prize, RaffleConfig.keyword, info.draw());
-            }
-            games.stop();
-        } else {
-            if (!test && RaffleConfig.games.entrantsOnly && raffle.entrantCount() == 0) return "No entrants yet. Set players to everyone.";
-            String problem = games.start(info.game(), RaffleConfig.games, RaffleConfig.prize,
-                    raffle::isEntrant, test, System.currentTimeMillis());
+        // every mode opens entries first: entry word plus countdown
+        if (!RaffleConfig.validKeyword(RaffleConfig.keyword)) return "Entry word: letters and numbers only.";
+        GameType game = info.game();
+        if (game != null) {
+            String problem = GameManager.check(game, RaffleConfig.games, test);
             if (problem != null) return problem;
+        }
+        games.stop();
+        String prize = RaffleConfig.prize;
+        RaffleManager.Mode mode = game == null ? info.draw() : RaffleManager.Mode.RANDOM;
+        if (test) raffle.startTest(prize, RaffleConfig.keyword, mode);
+        else raffle.start(RaffleConfig.durationSeconds * 1000L, prize, RaffleConfig.keyword, mode);
+        if (game != null) {
+            raffle.joinThen(info.name(), () -> {
+                if (raffle.entrantCount() == 0) {
+                    games.announcer.accept("[Raffle] " + info.name() + ": nobody joined, so it did not start.");
+                    return;
+                }
+                String problem = games.start(game, RaffleConfig.games, prize,
+                        raffle::isEntrant, test, System.currentTimeMillis());
+                if (problem != null) games.announcer.accept("[Raffle] " + problem);
+            });
         }
         RaffleConfig.showHud = true;
         RaffleConfig.save();

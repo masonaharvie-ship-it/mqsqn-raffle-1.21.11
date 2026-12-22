@@ -1,12 +1,11 @@
 package com.mqsqn.raffle.client;
 
+import java.util.List;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.sounds.SoundEvents;
-
-import java.util.List;
 
 /** The win popup and its celebration: fireworks, confetti rain, flashing border and fanfare. */
 final class WinCard {
@@ -19,11 +18,11 @@ final class WinCard {
     private WinCard() {}
 
     /** @param t seconds since the win; @param party false for round results and time-outs */
-    static void render(GuiGraphics g, Font font, String title, List<Line> lines, double t, boolean party) {
+    static void render(GuiGraphicsExtractor g, Font font, String title, List<Line> lines, double t, boolean party) {
         render(g, font, title, lines, t, party, 0.5f, 0.5f);
     }
 
-    static void render(GuiGraphics g, Font font, String title, List<Line> lines, double t, boolean party,
+    static void render(GuiGraphicsExtractor g, Font font, String title, List<Line> lines, double t, boolean party,
                        float centerX, float centerY) {
         boolean moving = RaffleConfig.animations;
         int sw = g.guiWidth(), sh = g.guiHeight();
@@ -75,7 +74,7 @@ final class WinCard {
         if (party && moving && RaffleConfig.confetti) rain(g, t, sw, sh);
     }
 
-    private static void fireworks(GuiGraphics g, double t, int sw, int sh) {
+    private static void fireworks(GuiGraphicsExtractor g, double t, int sw, int sh) {
         int[] colors = {Ui.ACCENT, Ui.CYAN, Ui.YELLOW, Ui.GREEN, Ui.WHITE};
         for (int burst = (int) Math.max(0, t / 0.45 - 3); burst <= (int) (t / 0.45); burst++) {
             double age = t - burst * 0.45;
@@ -92,7 +91,7 @@ final class WinCard {
         }
     }
 
-    private static void rain(GuiGraphics g, double t, int sw, int sh) {
+    private static void rain(GuiGraphicsExtractor g, double t, int sw, int sh) {
         int[] colors = {Ui.ACCENT, Ui.CYAN, Ui.YELLOW, Ui.GREEN, Ui.WHITE};
         for (int i = 0; i < 180; i++) {
             double fall = 50 + (i * 37 % 90);
