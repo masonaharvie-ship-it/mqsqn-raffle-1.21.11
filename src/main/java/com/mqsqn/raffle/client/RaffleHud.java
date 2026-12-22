@@ -126,8 +126,8 @@ public final class RaffleHud {
     static void wheelNames(GuiGraphics g, Font font, int cx, int cy, int radius, double rot) {
         RaffleManager m = RaffleManager.INSTANCE;
         int n = m.wheelSize();
-        if (n == 0 || n > 24) return; // too thin to read; the name under the pointer is shown below
-        float scale = n > 12 ? 0.55f : 0.75f;
+        if (n == 0 || n > 40) return; // too thin to read; the name under the pointer is shown below
+        float scale = n > 24 ? 0.5f : n > 12 ? 0.6f : 0.85f;
         for (int i = 0; i < n; i++) {
             g.pose().pushMatrix();
             g.pose().translate((float) cx, (float) cy);

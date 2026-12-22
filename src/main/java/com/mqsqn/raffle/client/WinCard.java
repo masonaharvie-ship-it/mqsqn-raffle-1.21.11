@@ -20,7 +20,7 @@ final class WinCard {
 
     /** @param t seconds since the win; @param party false for round results and time-outs */
     static void render(GuiGraphics g, Font font, String title, List<Line> lines, double t, boolean party) {
-        render(g, font, title, lines, t, party, RaffleConfig.posX, RaffleConfig.posY);
+        render(g, font, title, lines, t, party, 0.5f, 0.5f);
     }
 
     static void render(GuiGraphics g, Font font, String title, List<Line> lines, double t, boolean party,

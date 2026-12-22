@@ -320,6 +320,7 @@ public final class RaffleManager {
             Collections.shuffle(pool);
             wheel.clear();
             wheel.addAll(pool);
+            while (mode == Mode.WHEEL && wheel.size() < 8) wheel.addAll(pool);
             int n = wheel.size();
             ThreadLocalRandom rnd = ThreadLocalRandom.current();
             int k = rnd.nextInt(n);

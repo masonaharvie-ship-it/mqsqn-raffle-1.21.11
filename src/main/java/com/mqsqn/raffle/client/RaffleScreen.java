@@ -247,7 +247,7 @@ public final class RaffleScreen extends Screen {
         option(3, "Motion blur: " + onOff(RaffleConfig.blur), () -> RaffleConfig.blur = !RaffleConfig.blur);
         option(4, "Confetti: " + onOff(RaffleConfig.confetti), () -> RaffleConfig.confetti = !RaffleConfig.confetti);
         option(5, "Sounds: " + onOff(RaffleConfig.sounds), () -> RaffleConfig.sounds = !RaffleConfig.sounds);
-        addRenderableWidget(new FlatButton("Move popups on screen", left + 204, top + 76 + 6 * 19, 182, 17, f -> {
+        addRenderableWidget(new FlatButton("Move timer HUD", left + 204, top + 76 + 6 * 19, 182, 17, f -> {
             RaffleConfig.save();
             minecraft.setScreen(new HudEditScreen(this));
         }));

@@ -34,25 +34,23 @@ final class RaffleStage {
 
         g.fill(0, 0, g.guiWidth(), g.guiHeight(), Ui.fade(Ui.alpha(0, (int) (130 * in))));
         g.pose().pushMatrix();
-        float size = Math.min(RaffleConfig.hudScale, Math.min(g.guiWidth() / 264f, g.guiHeight() / 204f));
-        boolean middle = m.mode() == RaffleManager.Mode.LAST_STANDING;
-        float px = RaffleHud.place(middle ? 0.5f : RaffleConfig.posX, g.guiWidth(), 264 * size) + 132 * size;
-        float py = RaffleHud.place(middle ? 0.5f : RaffleConfig.posY, g.guiHeight(), 204 * size) + 102 * size;
+        boolean wheel = m.state() == RaffleManager.State.SPINNING && m.mode() == RaffleManager.Mode.WHEEL;
+        int half = wheel ? 120 : 100;
+        float size = Math.min(RaffleConfig.hudScale, Math.min(g.guiWidth() / 264f, g.guiHeight() / (half * 2 + 4f)));
+        float px = g.guiWidth() / 2f;
+        float py = g.guiHeight() / 2f;
         g.pose().translate(px, py);
         g.pose().scale(pop * size, pop * size);
-        Ui.rounded(g, -130, -100, 260, 200, Ui.BG);
-        Ui.border(g, -130, -100, 260, 200, Ui.alpha(Ui.ACCENT, 180));
-        Ui.flow(g, -126, -100, 252, 2);
-        Ui.centered(g, font, (m.isTest() ? "TEST  -  " : "") + Ui.fit(font, m.prize(), 180), 0, -90, Ui.GRAY);
+        Ui.rounded(g, -130, -half, 260, half * 2, Ui.BG);
+        Ui.border(g, -130, -half, 260, half * 2, Ui.alpha(Ui.ACCENT, 180));
+        Ui.flow(g, -126, -half, 252, 2);
+        Ui.centered(g, font, (m.isTest() ? "TEST  -  " : "") + Ui.fit(font, m.prize(), 180), 0, -half + 10, Ui.GRAY);
 
         if (m.state() == RaffleManager.State.SPINNING) {
             if (m.mode() == RaffleManager.Mode.RACE) race(g, font, m);
             else if (m.mode() == RaffleManager.Mode.SLOTS) reel(g, font, m);
             else if (m.mode() == RaffleManager.Mode.WHEEL) {
-                RaffleHud.drawWheel(g, 0, -2, 62, m.wheelSize(), m.wheelRotation());
-                RaffleHud.wheelNames(g, font, 0, -2, 62, m.wheelRotation());
-                RaffleManager.Entrant c = m.spinCurrent();
-                if (c != null) Ui.big(g, font, Ui.fit(font, c.display(), 150), 0, 70, 1.6f, Ui.WHITE);
+                wheel(g, font, m);
             } else shuffle(g, font, m);
         } else if (m.state() == RaffleManager.State.ELIMINATING) {
             lastStanding(g, font, m);
@@ -76,6 +74,28 @@ final class RaffleStage {
             int x = -118 + (int) (run * 150);
             Ui.rounded(g, x, y + 2, 76, 16, Ui.nested(Ui.alpha(colors[i % colors.length], 150)));
             Ui.centered(g, font, Ui.fit(font, e.display(), 70), x + 38, y + 6, Ui.WHITE);
+        }
+    }
+
+    private static void wheel(GuiGraphics g, Font font, RaffleManager m) {
+        int cy = -8, r = 80;
+        boolean moving = RaffleConfig.animations;
+        long step = moving ? System.currentTimeMillis() / 160 : 0;
+        // ring of chasing lights around the rim
+        for (int i = 0; i < 32; i++) {
+            double a = i * Math.PI / 16;
+            int x = (int) Math.round(Math.cos(a) * (r + 6)), y = cy + (int) Math.round(Math.sin(a) * (r + 6));
+            boolean lit = (i + step) % 4 < 2;
+            if (lit) Ui.rounded(g, x - 4, y - 4, 8, 8, Ui.alpha(Ui.YELLOW, 70));
+            Ui.rounded(g, x - 2, y - 2, 4, 4, lit ? Ui.YELLOW : Ui.alpha(Ui.WHITE, 90));
+        }
+        RaffleHud.drawWheel(g, 0, cy, r, m.wheelSize(), m.wheelRotation());
+        RaffleHud.wheelNames(g, font, 0, cy, r, m.wheelRotation());
+        RaffleManager.Entrant c = m.spinCurrent();
+        if (c != null) {
+            Ui.rounded(g, -90, 92, 180, 22, Ui.PANEL_LIGHT);
+            Ui.border(g, -90, 92, 180, 22, Ui.YELLOW);
+            Ui.big(g, font, Ui.fit(font, c.display(), 108), 0, 96, 1.6f, Ui.WHITE);
         }
     }
 
@@ -137,8 +157,6 @@ final class RaffleStage {
             for (String line : Ui.wrap(font, names, 220, 4)) lines.add(new WinCard.Line(line, Ui.CYAN, 1f));
         }
         lines.add(new WinCard.Line((m.isTest() ? "TEST  -  " : "") + "Prize: " + m.prize(), Ui.YELLOW, 1f));
-        boolean middle = m.mode() == RaffleManager.Mode.LAST_STANDING;
-        WinCard.render(g, font, "WINNER!", lines, t, true,
-                middle ? 0.5f : RaffleConfig.posX, middle ? 0.5f : RaffleConfig.posY);
+        WinCard.render(g, font, "WINNER!", lines, t, true);
     }
 }
