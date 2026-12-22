@@ -16,9 +16,12 @@ public enum GameType {
     TYPE_RACE("Type Race", Kind.TYPE, null, "Type the code exactly, as fast as you can."),
     NUMBER("Guess the Number", Kind.NUMBER, null, "Higher / lower. If time runs out, closest wins."),
     BLITZ("Category Blitz", Kind.BLITZ, "categories", "Name as many as you can. Most new answers wins."),
-    CUSTOM("Your Question", Kind.CUSTOM, null, "Ask your own question. Fastest answer wins.");
+    CUSTOM("Your Question", Kind.CUSTOM, null, "Ask your own question. Fastest answer wins."),
+    REACTION("Reaction Race", Kind.REACTION, null, "Wait for GO, then be first to type go."),
+    LUCKY("Lucky Number", Kind.LUCKY, null, "Pick 1-100. Closest to the drawn number wins."),
+    CHATTER("Lucky Chatter", Kind.COUNT, null, "Keep chatting. One secret message number wins.");
 
-    public enum Kind { QA, CHOICE, CLUES, SCRAMBLE, MISSING, REVERSE, MATH, TYPE, NUMBER, BLITZ, CUSTOM }
+    public enum Kind { QA, CHOICE, CLUES, SCRAMBLE, MISSING, REVERSE, MATH, TYPE, NUMBER, BLITZ, CUSTOM, REACTION, LUCKY, COUNT }
 
     public final String label;
     public final Kind kind;

@@ -69,7 +69,9 @@ public final class GameManager {
     private final Map<String, String> category = new HashMap<>();
     private final Set<String> found = new HashSet<>();
     private final List<Integer> hiddenOrder = new ArrayList<>();
-    private int categorySize, target, low, high;
+    private int categorySize, target, low, high, chatCount;
+    private long goAt;
+    private boolean went;
     private RaffleManager.Entrant closest;
     private int closestDiff, closestGuess;
 
@@ -233,6 +235,19 @@ public final class GameManager {
                 String[] f = pick();
                 prompt = f[0];
                 accept(f[1]);
+            }
+            case REACTION -> {
+                prompt = "Wait for it...";
+                went = false;
+            }
+            case LUCKY -> {
+                target = 1 + random.nextInt(100);
+                prompt = "Pick a number from 1 to 100!";
+            }
+            case COUNT -> {
+                target = test ? 3 : 5 + random.nextInt(21);
+                chatCount = 0;
+                prompt = "Keep chatting! A secret message wins.";
             }
             case CUSTOM -> {
                 prompt = customQuestion;
@@ -404,6 +419,37 @@ public final class GameManager {
         if (display.length() > 32) display = display.substring(0, 32);
         RaffleManager.Entrant who = new RaffleManager.Entrant(user, display);
 
+        if (type.kind == GameType.Kind.REACTION) {
+            if (answeredChoice.contains(id)) return false;
+            if (!went) { // too early: out for this round
+                answeredChoice.add(id);
+                feedback = who.display() + " jumped the gun!";
+                return false;
+            }
+            if (!said.equals(AnswerText.key("go"))) return false;
+            finishRound(who, now);
+            return true;
+        }
+        if (type.kind == GameType.Kind.LUCKY) {
+            String digits = comment.trim();
+            if (!digits.matches("\\d{1,3}")) return false;
+            int n = Integer.parseInt(digits);
+            if (n < 1 || n > 100 || !answeredChoice.add(id)) return false;
+            if (Math.abs(n - target) < closestDiff) {
+                closestDiff = Math.abs(n - target);
+                closest = who;
+                closestGuess = n;
+            }
+            feedback = who.display() + " picked " + n;
+            return true;
+        }
+        if (type.kind == GameType.Kind.COUNT) {
+            lastGuess.put(id, now);
+            closest = who;
+            feedback = "Messages: " + (++chatCount);
+            if (chatCount >= target) finishRound(who, now);
+            return true;
+        }
         if (type.kind == GameType.Kind.CHOICE) {
             boolean isPick = said.matches("[1-4]") || choices.stream().anyMatch(c -> AnswerText.key(c).equals(said));
             if (!isPick || !answeredChoice.add(id)) return false;
@@ -449,7 +495,7 @@ public final class GameManager {
     }
 
     private void finishRound(RaffleManager.Entrant roundWinner, long now) {
-        winMs = phase == Phase.OPEN ? now - phaseStart : 0;
+        winMs = phase != Phase.OPEN ? 0 : now - (type.kind == GameType.Kind.REACTION && went ? goAt : phaseStart);
         winner = roundWinner;
         if (roundWinner != null) {
             emptyRounds = 0;
@@ -488,6 +534,11 @@ public final class GameManager {
             w = closest;
             feedback = "Closest guess: " + closestGuess;
         }
+        if (type.kind == GameType.Kind.LUCKY) {
+            w = closest;
+            feedback = "The number was " + target + (w == null ? "" : "  -  closest pick: " + closestGuess);
+        }
+        if (type.kind == GameType.Kind.COUNT) w = closest; // chat was slow: the last message takes it
         finishRound(w, now);
     }
 
@@ -497,8 +548,15 @@ public final class GameManager {
             phaseStart = now;
             phaseEnd = now + settings.time * 1000L;
             testStep = 0;
+            goAt = now + 2000 + random.nextInt(5000);
             nextTestAt = now + 1500;
         } else if (phase == Phase.OPEN) {
+            if (type.kind == GameType.Kind.REACTION && !went && now >= goAt) {
+                went = true;
+                goAt = now;
+                prompt = "Type go!";
+                big = "GO!";
+            }
             if (now >= phaseEnd) timeUp(now);
             else if (test && now >= nextTestAt) testMessage(now);
         } else if (phase == Phase.RESULT && now >= phaseEnd) {
@@ -508,6 +566,7 @@ public final class GameManager {
 
     /** Pretend viewers: a few wrong messages, then a right one, through the same judging code as real chat. */
     private void testMessage(long now) {
+        if (type.kind == GameType.Kind.REACTION && !went) return;
         String name = TEST_NAMES[testStep % TEST_NAMES.length];
         String say = testStep < 2 ? "hmm no idea" : answers.isEmpty() ? "" : answerShown;
         if (type.kind == GameType.Kind.NUMBER) say = String.valueOf(testStep < 2 ? (target > 1 ? target - 1 : 2) : target);
@@ -517,6 +576,9 @@ public final class GameManager {
         if (type.kind == GameType.Kind.CHOICE && testStep < 2) {
             say = String.valueOf(1 + (choices.indexOf(answerShown) + 1) % 4);
         }
+        if (type.kind == GameType.Kind.REACTION) say = "go";
+        if (type.kind == GameType.Kind.LUCKY) say = String.valueOf(1 + random.nextInt(100));
+        if (type.kind == GameType.Kind.COUNT) say = "hi";
         testStep++;
         nextTestAt = now + 1200;
         judge(name.toLowerCase(Locale.ROOT) + "_test", name, say, now);

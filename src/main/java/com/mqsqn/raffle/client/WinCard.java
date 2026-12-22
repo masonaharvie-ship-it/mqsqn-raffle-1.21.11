@@ -20,6 +20,11 @@ final class WinCard {
 
     /** @param t seconds since the win; @param party false for round results and time-outs */
     static void render(GuiGraphics g, Font font, String title, List<Line> lines, double t, boolean party) {
+        render(g, font, title, lines, t, party, RaffleConfig.posX, RaffleConfig.posY);
+    }
+
+    static void render(GuiGraphics g, Font font, String title, List<Line> lines, double t, boolean party,
+                       float centerX, float centerY) {
         boolean moving = RaffleConfig.animations;
         int sw = g.guiWidth(), sh = g.guiHeight();
         if (party) sounds(t);
@@ -35,8 +40,8 @@ final class WinCard {
         h += 4;
 
         float fit = Math.min(RaffleConfig.hudScale, Math.min(sw / (float) w, sh / (float) h));
-        int left = RaffleHud.place(RaffleConfig.posX, sw, w * fit);
-        int top = RaffleHud.place(RaffleConfig.posY, sh, h * fit);
+        int left = RaffleHud.place(centerX, sw, w * fit);
+        int top = RaffleHud.place(centerY, sh, h * fit);
 
         if (party) {
             g.fill(0, 0, sw, sh, Ui.fade(0x60000000));

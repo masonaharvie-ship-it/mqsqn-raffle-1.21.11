@@ -35,8 +35,9 @@ final class RaffleStage {
         g.fill(0, 0, g.guiWidth(), g.guiHeight(), Ui.fade(Ui.alpha(0, (int) (130 * in))));
         g.pose().pushMatrix();
         float size = Math.min(RaffleConfig.hudScale, Math.min(g.guiWidth() / 264f, g.guiHeight() / 204f));
-        float px = RaffleHud.place(RaffleConfig.posX, g.guiWidth(), 264 * size) + 132 * size;
-        float py = RaffleHud.place(RaffleConfig.posY, g.guiHeight(), 204 * size) + 102 * size;
+        boolean middle = m.mode() == RaffleManager.Mode.LAST_STANDING;
+        float px = RaffleHud.place(middle ? 0.5f : RaffleConfig.posX, g.guiWidth(), 264 * size) + 132 * size;
+        float py = RaffleHud.place(middle ? 0.5f : RaffleConfig.posY, g.guiHeight(), 204 * size) + 102 * size;
         g.pose().translate(px, py);
         g.pose().scale(pop * size, pop * size);
         Ui.rounded(g, -130, -100, 260, 200, Ui.BG);
@@ -45,7 +46,8 @@ final class RaffleStage {
         Ui.centered(g, font, (m.isTest() ? "TEST  -  " : "") + Ui.fit(font, m.prize(), 180), 0, -90, Ui.GRAY);
 
         if (m.state() == RaffleManager.State.SPINNING) {
-            if (m.mode() == RaffleManager.Mode.SLOTS) reel(g, font, m);
+            if (m.mode() == RaffleManager.Mode.RACE) race(g, font, m);
+            else if (m.mode() == RaffleManager.Mode.SLOTS) reel(g, font, m);
             else if (m.mode() == RaffleManager.Mode.WHEEL) {
                 RaffleHud.drawWheel(g, 0, -2, 62, m.wheelSize(), m.wheelRotation());
                 RaffleHud.wheelNames(g, font, 0, -2, 62, m.wheelRotation());
@@ -56,6 +58,25 @@ final class RaffleStage {
             lastStanding(g, font, m);
         }
         g.pose().popMatrix();
+    }
+
+    private static void race(GuiGraphics g, Font font, RaffleManager m) {
+        Ui.big(g, font, "NAME RACE", 0, -74, 1.5f, Ui.ACCENT);
+        List<RaffleManager.Entrant> racers = m.racers();
+        float p = m.spinProgress();
+        int[] colors = {Ui.ACCENT, Ui.CYAN, Ui.YELLOW, Ui.GREEN, Ui.RED, Ui.WHITE};
+        g.fill(108, -54, 111, 90, Ui.WHITE); // finish line
+        for (int i = 0; i < racers.size(); i++) {
+            RaffleManager.Entrant e = racers.get(i);
+            float run = e.equals(m.spinWinner()) ? p : p * (0.72f + 0.04f * ((i * 3) % 6));
+            run += (float) (Math.sin(p * 17 + i * 2.1) * 0.07 * (1 - p));
+            run = Math.max(0f, Math.min(1f, run));
+            int y = -52 + i * 24;
+            Ui.rounded(g, -122, y, 236, 20, Ui.PANEL_LIGHT);
+            int x = -118 + (int) (run * 150);
+            Ui.rounded(g, x, y + 2, 76, 16, Ui.nested(Ui.alpha(colors[i % colors.length], 150)));
+            Ui.centered(g, font, Ui.fit(font, e.display(), 70), x + 38, y + 6, Ui.WHITE);
+        }
     }
 
     private static void shuffle(GuiGraphics g, Font font, RaffleManager m) {
@@ -69,19 +90,18 @@ final class RaffleStage {
 
     private static void reel(GuiGraphics g, Font font, RaffleManager m) {
         Ui.big(g, font, "SLOT MACHINE", 0, -68, 1.5f, Ui.ACCENT);
-        for (int k = 0; k < 3; k++) {
-            int cx = (k - 1) * 82;
-            double pos = m.reelPosition(k);
-            int base = (int) Math.floor(pos);
-            Ui.rounded(g, cx - 39, -44, 78, 96, Ui.PANEL_LIGHT);
-            for (int i = -1; i <= 2; i++) {
-                int y = (int) ((i - (pos - base - 0.5)) * 30);
-                if (y < -38 || y > 40) continue;
-                int a = Math.max(60, 255 - Math.abs(y) * 5);
-                Ui.centered(g, font, Ui.fit(font, m.reelName(base + i).display(), 72), cx, y, Ui.alpha(Ui.WHITE, a));
-            }
-            Ui.border(g, cx - 39, -10, 78, 28, Ui.ACCENT);
+        double pos = m.reelPosition();
+        int base = (int) Math.floor(pos);
+        Ui.rounded(g, -90, -44, 180, 128, Ui.PANEL_LIGHT);
+        for (int i = -2; i <= 3; i++) {
+            int y = 16 + (int) ((i - (pos - base - 0.5)) * 30);
+            if (y < -38 || y > 70) continue;
+            boolean middle = Math.abs(y - 16) < 15;
+            int a = Math.max(60, 255 - Math.abs(y - 16) * 4);
+            String name = Ui.fit(font, m.reelName(base + i).display(), middle ? 105 : 160);
+            Ui.big(g, font, name, 0, middle ? y - 2 : y, middle ? 1.6f : 1f, Ui.alpha(Ui.WHITE, a));
         }
+        Ui.border(g, -90, 4, 180, 32, Ui.ACCENT);
     }
 
     private static void lastStanding(GuiGraphics g, Font font, RaffleManager m) {
@@ -91,10 +111,15 @@ final class RaffleStage {
         Ui.centered(g, font, m.remainingCount() + " LEFT", 0, -76, Ui.CYAN);
         g.fill(-100, -66, 100, -64, Ui.PANEL_LIGHT);
         g.fill(-100, -66, -100 + (int) (200 * m.eliminationProgress()), -64, Ui.RED);
-        for (int i = 0; i < Math.min(24, all.size()); i++) {
+        // center the block of names, including a partly filled last row
+        int shown = Math.min(24, all.size());
+        int rows = (shown + 2) / 3;
+        int startY = 14 - (rows * 19 - 2) / 2;
+        for (int i = 0; i < shown; i++) {
             RaffleManager.Entrant e = all.get(i);
             boolean alive = m.stillIn(e);
-            int x = -122 + (i % 3) * 82, y = -62 + (i / 3) * 19;
+            int inRow = Math.min(3, shown - (i / 3) * 3);
+            int x = -(inRow * 82 - 2) / 2 + (i % 3) * 82, y = startY + (i / 3) * 19;
             Ui.rounded(g, x, y, 80, 17, alive ? Ui.PANEL_LIGHT : Ui.nested(0x60501820));
             Ui.centered(g, font, Ui.fit(font, e.display(), 74), x + 40, y + 5, alive ? Ui.WHITE : 0x80FF6B6B);
         }
@@ -112,6 +137,8 @@ final class RaffleStage {
             for (String line : Ui.wrap(font, names, 220, 4)) lines.add(new WinCard.Line(line, Ui.CYAN, 1f));
         }
         lines.add(new WinCard.Line((m.isTest() ? "TEST  -  " : "") + "Prize: " + m.prize(), Ui.YELLOW, 1f));
-        WinCard.render(g, font, "WINNER!", lines, t, true);
+        boolean middle = m.mode() == RaffleManager.Mode.LAST_STANDING;
+        WinCard.render(g, font, "WINNER!", lines, t, true,
+                middle ? 0.5f : RaffleConfig.posX, middle ? 0.5f : RaffleConfig.posY);
     }
 }

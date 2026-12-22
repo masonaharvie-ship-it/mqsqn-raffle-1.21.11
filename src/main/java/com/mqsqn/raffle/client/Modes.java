@@ -15,8 +15,10 @@ final class Modes {
         draw("Wheel", "Entrants spin on a wheel.", RaffleManager.Mode.WHEEL);
         draw("Slot Machine", "Three reels stop on the winner.", RaffleManager.Mode.SLOTS);
         draw("Last One Standing", "Knocked out until one is left.", RaffleManager.Mode.LAST_STANDING);
+        draw("Name Race", "Entrants race to the finish.", RaffleManager.Mode.RACE);
         draw("Random Winner", "Draw now from current entrants.", RaffleManager.Mode.DRAW);
-        game(GameType.NUMBER, GameType.SCRAMBLE, GameType.MATH, GameType.TYPE_RACE, GameType.TRIVIA, GameType.CUSTOM);
+        game(GameType.NUMBER, GameType.SCRAMBLE, GameType.MATH, GameType.TYPE_RACE,
+                GameType.REACTION, GameType.LUCKY, GameType.CHATTER, GameType.TRIVIA, GameType.CUSTOM);
     }
 
     private Modes() {}

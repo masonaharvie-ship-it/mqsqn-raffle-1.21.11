@@ -20,7 +20,8 @@ public final class RaffleManager {
         LAST_STANDING("LAST STANDING", "LAST STANDING"),
         WHEEL("SPIN THE WHEEL", "WHEEL"),
         SLOTS("SLOT MACHINE", "SLOTS"),
-        DRAW("RANDOM WINNER", "RANDOM WINNER");
+        DRAW("RANDOM WINNER", "RANDOM WINNER"),
+        RACE("NAME RACE", "RACE");
 
         public final String label;
         public final String tag;
@@ -210,6 +211,17 @@ public final class RaffleManager {
         return Math.max(0, Math.min(n - 1, (int) (phi / (tau / n))));
     }
 
+    /** Up to six people for the race, always including the one who will win. */
+    public List<Entrant> racers() {
+        List<Entrant> list = new ArrayList<>(new java.util.LinkedHashSet<>(wheel));
+        list.remove(wheelWinner);
+        if (list.size() > 5) list = new ArrayList<>(list.subList(0, 5));
+        if (wheelWinner != null) list.add(wheel.size() % (list.size() + 1), wheelWinner);
+        return list;
+    }
+
+    public Entrant spinWinner() { return wheelWinner; }
+
     /** The entrant currently under the pointer. */
     public Entrant spinCurrent() {
         if (wheel.isEmpty()) return null;
@@ -329,7 +341,7 @@ public final class RaffleManager {
         lastEliminated = null;
         winner = null;
         state = State.ELIMINATING;
-        nextEliminationAt = System.currentTimeMillis() + 900;
+        nextEliminationAt = System.currentTimeMillis() + 400;
         return true;
     }
 
@@ -342,10 +354,10 @@ public final class RaffleManager {
         } else {
             int n = remaining.size();
             // race through the big crowd, then slow down for the finalists
-            long delay = n <= 3 ? 1800
-                    : n <= 5 ? 900
-                    : n <= 10 ? 350
-                    : Math.max(50, Math.min(150, 5000L / eliminationTotal));
+            long delay = n <= 3 ? 700
+                    : n <= 5 ? 400
+                    : n <= 10 ? 160
+                    : Math.max(30, Math.min(70, 2000L / eliminationTotal));
             nextEliminationAt = now + delay * RaffleConfig.animSeconds / 7;
         }
     }

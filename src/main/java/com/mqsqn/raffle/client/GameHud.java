@@ -75,6 +75,9 @@ final class GameHud {
             String hint = m.hint(now);
             if (!hint.isEmpty()) rows.add(new Row(hint, Ui.GREEN, 1f, 3));
             rows.add(new Row(m.type().kind == GameType.Kind.CHOICE ? "Type 1-4 in chat - one guess!"
+                    : m.type().kind == GameType.Kind.REACTION ? "Wait for GO, then type go!"
+                    : m.type().kind == GameType.Kind.LUCKY ? "Type a number from 1 to 100!"
+                    : m.type().kind == GameType.Kind.COUNT ? "Type anything in chat!"
                     : "Type your answer in chat!", Ui.GREEN, 1f, 3));
             for (String guess : m.recent()) rows.add(new Row(Ui.fit(font, guess, inner), Ui.GRAY, 1f, 1));
             if (m.entrantsOnly()) {
