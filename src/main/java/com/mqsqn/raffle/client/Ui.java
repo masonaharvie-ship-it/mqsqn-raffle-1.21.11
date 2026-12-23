@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.MutableComponent;
 
 /** Tiny drawing helpers. Colors are ARGB; alpha must be set or text/fills are invisible in 1.21.6+. */
@@ -87,7 +87,7 @@ final class Ui {
     }
 
     /** Burst from the current origin, {@code t} seconds after it started. */
-    static void confetti(GuiGraphicsExtractor g, double t) {
+    static void confetti(GuiGraphics g, double t) {
         int[] colors = {ACCENT, CYAN, YELLOW, GREEN, WHITE};
         for (int i = 0; i < 90; i++) {
             double angle = i * 2.399, v = 60 + (i * 37 % 110);
@@ -127,16 +127,16 @@ final class Ui {
     }
 
     /** Smooth rounded rectangle, drawn at 4x resolution so the corners are not blocky. */
-    static void rounded(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+    static void rounded(GuiGraphics g, int x, int y, int w, int h, int color) {
         shape(g, x, y, w, h, color, true);
     }
 
     /** Hairline rounded border. */
-    static void border(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+    static void border(GuiGraphics g, int x, int y, int w, int h, int color) {
         shape(g, x, y, w, h, color, false);
     }
 
-    private static void shape(GuiGraphicsExtractor g, int x, int y, int w, int h, int color, boolean filled) {
+    private static void shape(GuiGraphics g, int x, int y, int w, int h, int color, boolean filled) {
         if ((color >>> 24) == 0 || w <= 0 || h <= 0) return;
         g.pose().pushMatrix();
         g.pose().translate((float) x, (float) y);
@@ -166,7 +166,7 @@ final class Ui {
     }
 
     /** A thin line that flows between the two theme colors. */
-    static void flow(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+    static void flow(GuiGraphics g, int x, int y, int w, int h) {
         double t = RaffleConfig.animations ? System.currentTimeMillis() / 700.0 : 0;
         for (int i = 0; i < w; i += 4) {
             float k = (float) (0.5 + 0.5 * Math.sin(i / 45.0 - t));
@@ -174,26 +174,26 @@ final class Ui {
         }
     }
 
-    static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
+    static void outline(GuiGraphics g, int x, int y, int w, int h, int color) {
         g.fill(x, y, x + w, y + 1, color);
         g.fill(x, y + h - 1, x + w, y + h, color);
         g.fill(x, y, x + 1, y + h, color);
         g.fill(x + w - 1, y, x + w, y + h, color);
     }
 
-    static void text(GuiGraphicsExtractor g, Font font, String s, int x, int y, int color) {
-        g.text(font, styled(s), x, y, color, false);
+    static void text(GuiGraphics g, Font font, String s, int x, int y, int color) {
+        g.drawString(font, styled(s), x, y, color, false);
     }
 
-    static void centered(GuiGraphicsExtractor g, Font font, String s, int cx, int y, int color) {
-        g.text(font, styled(s), cx - width(font, s) / 2, y, color, false);
+    static void centered(GuiGraphics g, Font font, String s, int cx, int y, int color) {
+        g.drawString(font, styled(s), cx - width(font, s) / 2, y, color, false);
     }
 
-    static void big(GuiGraphicsExtractor g, Font font, String s, int cx, int y, float scale, int color) {
+    static void big(GuiGraphics g, Font font, String s, int cx, int y, float scale, int color) {
         g.pose().pushMatrix();
         g.pose().translate((float) cx, (float) y);
         g.pose().scale(scale, scale);
-        g.text(font, styled(s), -width(font, s) / 2, 0, color, false);
+        g.drawString(font, styled(s), -width(font, s) / 2, 0, color, false);
         g.pose().popMatrix();
     }
 

@@ -2,7 +2,7 @@ package com.mqsqn.raffle.client;
 
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -51,7 +51,7 @@ public final class HudEditScreen extends Screen {
     @Override
     public void onClose() {
         RaffleConfig.save();
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 
     @Override
@@ -60,10 +60,10 @@ public final class HudEditScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, Ui.fade(0x70000000));
         int x = hudX(), y = hudY();
         if (GameHud.hasPanel()) GameHud.panel(g, font, x, y, RaffleConfig.hudScale);
@@ -73,7 +73,7 @@ public final class HudEditScreen extends Screen {
         Ui.centered(g, font, "Drag the box to move it  -  scroll or +/- to scale  -  ESC to save", width / 2, 10, Ui.WHITE);
         String pct = Math.round(RaffleConfig.hudScale * 100) + "%";
         Ui.centered(g, font, pct, width / 2 - 45, height - 22, Ui.WHITE);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.render(g, mouseX, mouseY, delta);
     }
 
     @Override

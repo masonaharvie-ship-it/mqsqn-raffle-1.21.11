@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -120,7 +120,7 @@ public final class RaffleScreen extends Screen {
         }));
         editHudBtn = addRenderableWidget(new FlatButton("MOVE / SCALE HUD", x0 + 101, top + 204, 99, 18, b -> {
             RaffleConfig.save();
-            minecraft.gui.setScreen(new HudEditScreen(this));
+            minecraft.setScreen(new HudEditScreen(this));
         }));
         startBtn.selected = true;
         testBtn = addRenderableWidget(new FlatButton("TEST", x0, top + 224, 99, 20, f -> onTest()));
@@ -200,7 +200,7 @@ public final class RaffleScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
             boolean chosen = info == pending, live = info == Modes.running();
             Ui.rounded(g, getX(), getY(), getWidth(), getHeight(),
                     chosen ? Ui.mix(Ui.PANEL_LIGHT, Ui.nested(Ui.ACCENT), 0.6f) : Ui.PANEL_LIGHT);
@@ -220,7 +220,7 @@ public final class RaffleScreen extends Screen {
         }
     }
 
-    private void paintModes(GuiGraphicsExtractor g) {
+    private void paintModes(GuiGraphics g) {
         if (pending == null) return;
         int y = top + 218;
         Ui.text(g, font, pending.name(), left + 14, y, Ui.ACCENT);
@@ -250,7 +250,7 @@ public final class RaffleScreen extends Screen {
         option(5, "Sounds: " + onOff(RaffleConfig.sounds), () -> RaffleConfig.sounds = !RaffleConfig.sounds);
         addRenderableWidget(new FlatButton("Move timer HUD", left + 204, top + 76 + 6 * 19, 182, 17, f -> {
             RaffleConfig.save();
-            minecraft.gui.setScreen(new HudEditScreen(this));
+            minecraft.setScreen(new HudEditScreen(this));
         }));
     }
 
@@ -285,7 +285,7 @@ public final class RaffleScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float delta) {
             Ui.rounded(g, getX(), getY(), getWidth(), getHeight(), Ui.PANEL_LIGHT);
             int fill = (int) ((getWidth() - 8) * (value - min) / (float) (max - min));
             Ui.rounded(g, getX() + 4, getY() + 13, getWidth() - 8, 2, 0x40FFFFFF);
@@ -315,7 +315,7 @@ public final class RaffleScreen extends Screen {
         }
     }
 
-    private void paintChat(GuiGraphicsExtractor g) {
+    private void paintChat(GuiGraphics g) {
         int x = left + 14, y = top + 52, w = PW - 28, h = 188;
         Ui.text(g, font, ChatLog.total + " messages", left + 214, top + 33, Ui.GRAY);
         Ui.rounded(g, x, y, w, h, Ui.PANEL);
@@ -353,7 +353,7 @@ public final class RaffleScreen extends Screen {
         }
     }
 
-    private void paintEntrants(GuiGraphicsExtractor g) {
+    private void paintEntrants(GuiGraphics g) {
         List<RaffleManager.Entrant> all = RaffleManager.INSTANCE.allEntrants();
         int x = left + 14, y = top + 44, cols = 3, rows = 17, colW = (PW - 28) / cols;
         Ui.text(g, font, all.size() + " entered  (scroll for more)", x, top + 30, Ui.GRAY);
@@ -390,7 +390,7 @@ public final class RaffleScreen extends Screen {
     private void onTest() {
         String problem = Modes.start(Modes.selected(), true);
         if (problem != null) notice(problem);
-        else minecraft.gui.setScreen(null);
+        else minecraft.setScreen(null);
     }
 
     /** A text box inside a card at x, y. Text starts after the icon and {@code textDy} down. */
@@ -425,7 +425,7 @@ public final class RaffleScreen extends Screen {
         String problem = Modes.start(sel, false);
         if (problem != null) { notice(problem); return; }
         scroll = 0;
-        if (sel.game() != null) minecraft.gui.setScreen(null);
+        if (sel.game() != null) minecraft.setScreen(null);
         else notice("Started.");
     }
 
@@ -491,10 +491,10 @@ public final class RaffleScreen extends Screen {
 
     // The default background would draw over our panel, so everything is painted in render() instead.
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {}
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float delta) {}
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         paintBackdrop(g);
         float in = RaffleConfig.animations ? Math.min(1f, (System.currentTimeMillis() - openedAt) / 350f) : 1f;
         float ease = 1f - (1f - in) * (1f - in) * (1f - in);
@@ -503,7 +503,7 @@ public final class RaffleScreen extends Screen {
         Ui.rounded(g, left, top, PW, PH, Ui.BG);
         Ui.border(g, left, top, PW, PH, Ui.alpha(Ui.ACCENT, 140));
         Ui.flow(g, left, top + 22, PW, 2);
-        g.text(font, Ui.icon(0), left + 11, top + 7, Ui.ACCENT, false);
+        g.drawString(font, Ui.icon(0), left + 11, top + 7, Ui.ACCENT, false);
         Ui.text(g, font, "MQSQN", left + 23, top + 8, Ui.WHITE);
         Ui.text(g, font, "RAFFLE", left + 27 + Ui.width(font, "MQSQN"), top + 8, Ui.ACCENT);
 
@@ -549,19 +549,19 @@ public final class RaffleScreen extends Screen {
             field(g, left + 14, top + 28, 190, searchBox);
         }
         tabButtons.forEach(b -> b.visible = false); // the top tabs must not slide with the page
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.render(g, mouseX, mouseY, delta);
         g.pose().popMatrix();
         tabButtons.forEach(b -> {
             b.visible = true;
-            b.extractRenderState(g, mouseX, mouseY, delta);
+            b.render(g, mouseX, mouseY, delta);
         });
         g.pose().popMatrix();
     }
 
-    private void card(GuiGraphicsExtractor g, int x, int y, int w, int h, int icon, String label, EditBox box) {
+    private void card(GuiGraphics g, int x, int y, int w, int h, int icon, String label, EditBox box) {
         Ui.rounded(g, x, y, w, h, Ui.PANEL_LIGHT);
         Ui.border(g, x, y, w, h, box.isFocused() ? Ui.ACCENT : 0x22FFFFFF);
-        g.text(font, Ui.icon(icon), x + 8, y + (h - 8) / 2, Ui.ACCENT, false);
+        g.drawString(font, Ui.icon(icon), x + 8, y + (h - 8) / 2, Ui.ACCENT, false);
         if (!label.isEmpty()) {
             g.pose().pushMatrix();
             g.pose().translate((float) (x + 28), (float) (y + 5));
@@ -571,14 +571,14 @@ public final class RaffleScreen extends Screen {
         }
     }
 
-    private void field(GuiGraphicsExtractor g, int x, int y, int w, EditBox box) {
+    private void field(GuiGraphics g, int x, int y, int w, EditBox box) {
         if (box == null) return;
         Ui.rounded(g, x, y, w, 18, Ui.PANEL_LIGHT);
         Ui.border(g, x, y, w, 18, box.isFocused() ? Ui.ACCENT : 0x22FFFFFF);
     }
 
     /** Soft color wash with slowly rising, twinkling dots. */
-    private void paintBackdrop(GuiGraphicsExtractor g) {
+    private void paintBackdrop(GuiGraphics g) {
         // the dim behind the menu fades faster than the panel so the world stays visible
         g.fillGradient(0, 0, width, height, Ui.nested(0xB0050508), Ui.nested(Ui.alpha(Ui.ACCENT, 90)));
         if (!RaffleConfig.animations || RaffleConfig.backdrop == 3) return;
@@ -607,7 +607,7 @@ public final class RaffleScreen extends Screen {
         }
     }
 
-    private void paintStatus(GuiGraphicsExtractor g, int x, int y) {
+    private void paintStatus(GuiGraphics g, int x, int y) {
         String text;
         int color;
         long since = System.currentTimeMillis() - LocalEntryServer.lastHeartbeat;
@@ -639,7 +639,7 @@ public final class RaffleScreen extends Screen {
     private int listX() { return left + 230; }
     private int listY() { return top + 115; }
 
-    private void paintRight(GuiGraphicsExtractor g) {
+    private void paintRight(GuiGraphics g) {
         RaffleManager m = RaffleManager.INSTANCE;
         int x = listX();
         int w = LIST_W;
